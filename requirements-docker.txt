@@ -7,3 +7,4 @@ PyYAML==6.0.5
 joblib==1.6.0
 scikit-learn==1.10.0
 scipy==1.18.1
+prometheus-client

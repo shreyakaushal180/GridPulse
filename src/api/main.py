@@ -8,6 +8,22 @@ import yaml
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from fastapi import Request, Response
+import time
+
+# Prometheus metrics
+REQUEST_COUNT = Counter(
+    "gridpulse_requests_total",
+    "Total number of API requests",
+    ["method", "endpoint", "status"]
+)
+
+REQUEST_LATENCY = Histogram(
+    "gridpulse_request_latency_seconds",
+    "API request processing time"
+)
+
 
 # Project paths
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -31,6 +47,24 @@ app = FastAPI(
     description="Electricity consumption forecasting service",
     version="1.0.0"
 )
+
+@app.middleware("http")
+async def monitor_requests(request: Request, call_next):
+    start_time = time.time()
+
+    response = await call_next(request)
+
+    duration = time.time() - start_time
+
+    REQUEST_COUNT.labels(
+        method=request.method,
+        endpoint=request.url.path,
+        status=response.status_code
+    ).inc()
+
+    REQUEST_LATENCY.observe(duration)
+
+    return response
 
 
 # Input validation
@@ -60,6 +94,13 @@ def health():
         "status": "healthy",
         "model": "RandomForestRegressor"
     }
+
+@app.get("/metrics")
+def metrics():
+    return Response(
+        generate_latest(),
+        media_type=CONTENT_TYPE_LATEST
+    )
 
 
 @app.post("/predict")
