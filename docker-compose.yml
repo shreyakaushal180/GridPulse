@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    image: gridpulse-api
+    container_name: gridpulse-container
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
