@@ -18,10 +18,9 @@ env/
 .ipynb_checkpoints/
 
 # Data files
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+data/raw/household_power_consumption.txt
+data/processed/cleaned_data.csv
+data/processed/features.csv
 
 # MLflow
 mlruns/
@@ -61,6 +60,3 @@ build/
 dist/
 *.egg-info/
 
-# Allow DVC tracking files
-!data/raw/*.dvc
-!data/processed/*.dvc
