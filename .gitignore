@@ -60,3 +60,7 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Allow DVC tracking files
+!data/raw/*.dvc
+!data/processed/*.dvc
