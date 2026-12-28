@@ -1,30 +1,55 @@
-import json
-from pathlib import Path
+import mlflow
 import pandas as pd
 
-METRICS_PATH = Path("reports/metrics.json")
+from pathlib import Path
+
 OUTPUT_PATH = Path("reports/model_comparison.csv")
 
 
 def main():
-    with open(METRICS_PATH, "r") as file:
-        rf_metrics = json.load(file)
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
 
-    baseline_metrics = {
-        "mae": 0.0719,
-        "rmse": 0.2217,
-        "r2": 0.9389
+    experiment = mlflow.get_experiment_by_name(
+        "GridPulse-Forecasting"
+    )
+
+    if experiment is None:
+        raise ValueError("MLflow experiment not found.")
+
+    runs = mlflow.search_runs(
+        experiment_ids=[experiment.experiment_id],
+        order_by=["start_time DESC"]
+    )
+
+    run_names = {
+        "RandomForest-Baseline": "Random Forest",
+        "Persistence-Baseline": "Persistence Baseline"
     }
 
-    comparison = pd.DataFrame({
-        "Persistence Baseline": baseline_metrics,
-        "Random Forest": rf_metrics
-    })
+    results = {}
+
+    for run_name, display_name in run_names.items():
+        matching_runs = runs[
+            runs["tags.mlflow.runName"] == run_name
+        ]
+
+        if matching_runs.empty:
+            raise ValueError(f"No MLflow run found: {run_name}")
+
+        latest_run = matching_runs.iloc[0]
+
+        results[display_name] = {
+            "mae": latest_run["metrics.mae"],
+            "rmse": latest_run["metrics.rmse"],
+            "r2": latest_run["metrics.r2"]
+        }
+
+    comparison = pd.DataFrame(results)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     comparison.to_csv(OUTPUT_PATH)
 
-    print("\nModel Comparison:")
+    print("\nDynamic Model Comparison:")
     print(comparison)
     print(f"\nSaved to: {OUTPUT_PATH}")
 
