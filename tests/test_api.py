@@ -1,7 +1,15 @@
 
+from unittest.mock import MagicMock, patch
+
 from fastapi.testclient import TestClient
 
-from src.api.main import app
+
+# Mock model loading for automated tests.
+mock_model = MagicMock()
+mock_model.predict.return_value = [1.2055]
+
+with patch("joblib.load", return_value=mock_model):
+    from src.api.main import app
 
 
 client = TestClient(app)
@@ -29,7 +37,7 @@ def test_prediction_endpoint():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 200
-    assert "predicted_global_active_power_kw" in response.json()
+    assert response.json()["predicted_global_active_power_kw"] == 1.2055
     assert response.json()["unit"] == "kW"
 
 
@@ -48,3 +56,4 @@ def test_prediction_rejects_invalid_hour():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 422
+
