@@ -12,8 +12,7 @@
 ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
 ![DVC](https://img.shields.io/badge/DVC-13ADC7?logo=dvc&logoColor=white)
 
-[Problem](#-problem-statement) • [Results](#-results) • [Architecture](#%EF%B8%8F-how-it-works) • [Quick Start](#-quick-start) • [API](#-api-reference) • [Monitoring](#-monitoring)
-
+[Problem](#problem-statement) • [Results](#results) • [Architecture](#how-it-works) • [Quick Start](#quick-start) • [API](#api-reference) • [Monitoring](#monitoring)
 </div>
 
 ---
@@ -50,25 +49,17 @@ A model in a notebook does not solve this on its own. To be useful, a forecast m
 ##  How It Works
 
 ```mermaid
-flowchart LR
-    subgraph Data
-        A[Raw data] --> B[Preprocessing] --> C[Features]
-    end
-    subgraph Model
-        D[Training] --> E[Model artifact]
-        D --> F[MLflow]
-    end
-    subgraph Serving
-        G[FastAPI] --> H[Prometheus] --> I[Grafana]
-    end
-    C --> D
-    E --> G
-    classDef data fill:#dbeafe,stroke:#2563eb,color:#111
-    classDef model fill:#fef3c7,stroke:#d97706,color:#111
-    classDef serve fill:#dcfce7,stroke:#16a34a,color:#111
-    class A,B,C data
-    class D,E,F model
-    class G,H,I serve
+flowchart TD
+    A[Raw Household Electricity Data] --> B[Data Preprocessing]
+    B --> C[Feature Engineering]
+    C --> D[Random Forest Training]
+    D --> E[Trained Model]
+    D --> F[MLflow Experiment Tracking]
+    E --> G[FastAPI Prediction API]
+    G --> H[Prometheus Metrics]
+    H --> I[Grafana Dashboard]
+    J[DVC Versioning] --> A
+    J --> E
 ```
 
 ### Model Inputs
